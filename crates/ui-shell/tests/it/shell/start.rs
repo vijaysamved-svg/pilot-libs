@@ -575,7 +575,7 @@ fn home_screen(has_recent: bool) -> (Fixture, Log) {
     let links = [StartLink::command("Home", None, "window.home").selected(true), StartLink::url("Learn", None, "https://example.test/learn")];
     let footer = [
         StartLink::url("Website", None, "https://example.test"),
-        StartLink::url("Discord", None, "https://example.test/chat"),
+        StartLink::url("Samples", None, "https://example.test/chat"),
         StartLink::url("GitHub", None, "https://example.test/code"),
     ];
     let (mut view, mut sort) = (RecentView::Grid, RecentSort::Opened);
@@ -605,14 +605,14 @@ fn the_home_screen_places_navigation_to_the_left_of_recent_files() {
     assert!(recent.left() - new.right() >= 36.0, "the rail is separated from the content");
     assert!(rect("Photo app").top() >= 54.0);
     assert!(recent.top() - rect("Photo app").bottom() >= 32.0, "the title rule has space above and below");
-    for label in ["Home", "Learn", "Website", "Discord", "GitHub"] {
+    for label in ["Home", "Learn", "Website", "Samples", "GitHub"] {
         let navigation = rect(label);
         assert!(navigation.right() < recent.left(), "{label} {navigation:?} must be left of Recent {recent:?}");
     }
     assert!(rect("Home").bottom() < rect("Learn").top());
     assert!(rect("Website").top() > fixture.shown().center().y);
-    assert!(rect("Discord").top() - rect("Website").bottom() >= 6.0);
-    assert!(rect("GitHub").top() - rect("Discord").bottom() >= 6.0);
+    assert!(rect("Samples").top() - rect("Website").bottom() >= 6.0);
+    assert!(rect("GitHub").top() - rect("Samples").bottom() >= 6.0);
 }
 
 /// The Home rail's links are rows as wide as the rail, as New and Open are, not inline links; the selected row (Home)
@@ -625,7 +625,7 @@ fn the_home_rail_shows_its_links_as_rows_with_a_bar_on_the_selected_one() {
     fixture.room(vec2(1100.0, 700.0)).settle();
     let new = fixture.by_label("New…").expect("New").rect;
     let rows: Vec<_> =
-        ["Home", "Learn", "Website", "Discord", "GitHub"].into_iter().map(|label| (label, fixture.by_label(label).expect(label).rect)).collect();
+        ["Home", "Learn", "Website", "Samples", "GitHub"].into_iter().map(|label| (label, fixture.by_label(label).expect(label).rect)).collect();
     for (label, row) in &rows {
         assert!((row.width() - new.width()).abs() < 1.0, "{label} {row:?} is a row as wide as New {new:?}");
     }
@@ -644,7 +644,7 @@ fn the_home_rail_shows_its_links_as_rows_with_a_bar_on_the_selected_one() {
         bars.iter().any(|p| row.y_range().contains(p[0].y) && row.y_range().contains(p[1].y))
     };
     assert!(on("Home"), "the selected Home row has a bar at its leading edge: {bars:?}");
-    for label in ["Learn", "Website", "Discord", "GitHub"] {
+    for label in ["Learn", "Website", "Samples", "GitHub"] {
         assert!(!on(label), "{label} is not selected and has no bar: {bars:?}");
     }
 }

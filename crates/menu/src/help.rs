@@ -65,9 +65,9 @@ impl HelpCommand {
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct HelpLink {
-    /// The command id the row runs (`help.discord`).
+    /// The command id the row runs (`help.website`).
     pub id: String,
-    /// The row's label, translated by the app ("Join the ArtCraft Discord…").
+    /// The row's label, translated by the app ("PilotPhoto Website").
     pub label: String,
     /// An `https` URL.
     pub url: String,
@@ -85,14 +85,14 @@ impl HelpLink {
 /// ```no_run
 /// use craft_menu::{HelpLabels, HelpLink, HelpMenu, MenuBar};
 /// # let mut bar = MenuBar::default();
-/// let help = HelpMenu::new("PhotoCraft")
-///     .help_center("https://getartcraft.com/apps/photocraft/help")
-///     .link(HelpLink::new("help.discord", "Join the ArtCraft Discord…", "https://discord.gg/artcraft"))
-///     .report_issue("https://github.com/storytold/photocraft/issues")
+/// let help = HelpMenu::new("PilotPhoto")
+///     .help_center("https://github.com/vijaysamved-svg/pilotphoto#readme")
+///     .link(HelpLink::new("help.website", "PilotPhoto Website", "https://github.com/vijaysamved-svg/pilotphoto"))
+///     .report_issue("https://github.com/vijaysamved-svg/pilotphoto/issues")
 ///     .check_for_updates(true);
 /// bar.menus.push(help.menu(&HelpLabels::default()));
 /// // When a click reports a command:
-/// # let command: craft_menu::CommandRef = "help.discord".into();
+/// # let command: craft_menu::CommandRef = "help.website".into();
 /// if let Some(url) = help.url(&command) { /* ctx.open_url(egui::OpenUrl::new_tab(url)) */ }
 /// ```
 ///

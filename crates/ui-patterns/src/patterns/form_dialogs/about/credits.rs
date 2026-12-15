@@ -82,7 +82,7 @@ pub struct AboutInfo {
     pub blurb: Label,
     /// The long version, such as `0.42.1 (a1b2c3d, 2026-10-30)`.
     pub version: Label,
-    /// The prominent button, such as "Join us on Discord".
+    /// The prominent button, such as "Get started".
     pub community: Option<AboutLink>,
     /// The centred link row.
     pub links: Vec<AboutLink>,

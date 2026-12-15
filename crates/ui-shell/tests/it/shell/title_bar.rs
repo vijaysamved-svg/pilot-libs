@@ -319,14 +319,14 @@ fn a_trailing_control_of_overflowing_tabs_stays_clear_of_the_bars_controls() {
                     .show(ui);
             },
             |ui, _| {
-                Button::new("Discord").show(ui);
+                Button::new("Account").show(ui);
             },
         );
     });
     fixture.room(vec2(1200.0, 300.0)).settle();
     let open = fixture.by_label("Open").expect("the Open button").rect;
-    let discord = fixture.by_label("Discord").expect("the Discord button").rect;
-    assert!(open.right() <= discord.left() + 0.5, "Open {open:?} runs under Discord {discord:?}");
+    let account = fixture.by_label("Account").expect("the Account button").rect;
+    assert!(open.right() <= account.left() + 0.5, "Open {open:?} runs under Account {account:?}");
 }
 
 /// What the action-title trial saw: the passes that reported an activation, and the bar's rect.
@@ -410,7 +410,7 @@ fn lights_right_bar(follows: bool, lights_right: bool) -> impl Fn(&str) -> Rect 
                     |ui, _, _: &mut ()| {
                         let _ = TitleBar::new()
                             .trailing(|ui, _| {
-                                Button::new("Discord").show(ui);
+                                Button::new("Account").show(ui);
                                 Button::new("Preferences").show(ui);
                             })
                             .show(ui, |ui, _| {
@@ -452,17 +452,17 @@ fn a_title_that_follows_the_lights_mirrors_when_they_are_at_the_right() {
     let (width, lights) = (800.0, craft_ui::shell::MacInset::default().leading);
     let rect = lights_right_bar(true, true);
     let home = rect("Home");
-    for label in ["Home", "first.pdf", "last.pdf", "Open", "Discord", "Preferences"] {
+    for label in ["Home", "first.pdf", "last.pdf", "Open", "Account", "Preferences"] {
         assert!(rect(label).right() <= width - lights + 0.5, "{label} {:?} clears the lights at the right", rect(label));
     }
     assert!(home.right() >= width - lights - 16.0, "Home {home:?} sits beside the lights");
     assert!(rect("first.pdf").right() <= home.left() + 0.5, "the first tab follows Home");
     assert!(rect("last.pdf").right() <= rect("first.pdf").left() + 0.5, "the tabs read from the right");
     assert!(rect("Open").right() <= rect("last.pdf").left() + 0.5, "Open follows the tabs");
-    let (discord, preferences) = (rect("Discord"), rect("Preferences"));
+    let (account, preferences) = (rect("Account"), rect("Preferences"));
     assert!(preferences.left() < 20.0, "Preferences {preferences:?} at the far end");
-    assert!(preferences.right() <= discord.left() + 0.5, "Preferences, then Discord, mirroring their order");
-    assert!(discord.right() < rect("Open").left(), "Discord stays clear of Open");
+    assert!(preferences.right() <= account.left() + 0.5, "Preferences, then Account, mirroring their order");
+    assert!(account.right() < rect("Open").left(), "Account stays clear of Open");
 }
 
 /// Without the opt-in the bar keeps its order and only the lights' room moves to the right end, so nothing sits under

@@ -23,7 +23,7 @@ fn info(community: bool, with_mark: bool) -> AboutInfo {
         .links([AboutLink::new("Website", "https://example.org"), AboutLink::new("Source", "https://example.org/source")])
         .built_with("egui · wgpu");
     if community {
-        info = info.community(AboutLink::new("Join us on Discord", "https://discord.example/join"));
+        info = info.community(AboutLink::new("Get started", "https://example.org/start"));
     }
     if with_mark {
         info = info.icon(mark());
