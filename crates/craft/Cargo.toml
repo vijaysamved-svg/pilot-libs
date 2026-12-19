@@ -18,7 +18,6 @@ craft-i18n = { workspace = true }
 craft-theme = { workspace = true }
 egui = { workspace = true, optional = true }
 toml = { version = "1.1", default-features = false, features = ["std", "parse", "serde"] }
-craft-ai-core = { workspace = true, optional = true }
 craft-atomic = { workspace = true, optional = true }
 craft-audio = { workspace = true, optional = true }
 craft-automation = { workspace = true, optional = true }
@@ -193,7 +192,6 @@ craft-mcp-server = { workspace = true, optional = true }
 craft-pe = { workspace = true, optional = true }
 craft-sniff = { workspace = true, optional = true }
 craft-tar = { workspace = true, optional = true }
-craft-ai = { workspace = true, optional = true }
 craft-control = { workspace = true, optional = true }
 craft-dds = { workspace = true, optional = true }
 craft-frame = { workspace = true, optional = true }
@@ -313,10 +311,7 @@ aep = ["dep:craft-aep"]
 affinity = ["dep:craft-affinity"]
 affinity-synth = ["affinity", "craft-affinity/synth"]
 
-ai = ["dep:craft-ai"]
-ai-local = ["ai", "craft-ai/local"]
 
-ai-core = ["dep:craft-ai-core"]
 
 android-res = ["dep:craft-android-res"]
 

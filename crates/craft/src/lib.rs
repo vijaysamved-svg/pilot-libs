@@ -12,10 +12,6 @@ pub use craft_aaf as aaf;
 pub use craft_aep as aep;
 #[cfg(feature = "affinity")]
 pub use craft_affinity as affinity;
-#[cfg(feature = "ai")]
-pub use craft_ai as ai;
-#[cfg(feature = "ai-core")]
-pub use craft_ai_core as ai_core;
 #[cfg(feature = "android-res")]
 pub use craft_android_res as android_res;
 #[cfg(feature = "anicraft-format")]

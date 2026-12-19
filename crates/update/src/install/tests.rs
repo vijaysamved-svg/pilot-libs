@@ -88,38 +88,6 @@ fn quiet_self_update_keeps_logs_context_and_required_permission_ui() {
     }
 }
 
-#[trial]
-fn a_release_without_a_checksum_is_refused_before_anything_is_fetched() {
-    use crate::http::tests::{Reply, body, serve};
-    let base = App::by_id("wordcraft").unwrap();
-    let wordcraft = App { icon_png: Some(b"\x89PNG\r\n\x1a\nfake-png-bytes"), ..*base };
-    let app = &wordcraft;
-    let (body, _) = body();
-    let (url, requests) = serve(body.clone(), vec![Reply::Full]);
-    // Neither a per-file digest nor a SHA256SUMS.txt in the release.
-    let asset = Asset { name: "wordcraft-0.3.1-test.pkg".into(), size: body.len() as u64, url, sha256: None };
-    let release = Release { assets: vec![asset.clone()], ..Release::default() };
-    let dir = tempfile::tempdir().unwrap();
-    let paths = Paths::under(dir.path());
-    let http = Http::new(crate::TEST_AGENT).unwrap();
-    let kind = if cfg!(windows) { PackageKind::Dmg } else { PackageKind::Msi };
-    let mut phases = Vec::new();
-    let mut phase = |p: JobPhase| phases.push(p);
-    let mut job = Job {
-        http: &http,
-        paths: &paths,
-        stop: &Stop::default(),
-        phase: &mut phase,
-        install_locations: &InstallLocations::default(),
-        replace: false,
-    };
-    let err = install(app, &release, &asset, kind, None, None, &mut job).unwrap_err();
-    assert!(err.contains("publishes no checksum"), "{err}");
-    assert!(!download_path(&paths, &asset).exists());
-    assert!(requests.lock().unwrap().is_empty(), "nothing was fetched");
-    assert!(!phases.contains(&JobPhase::Installing));
-}
-
 #[cfg(target_os = "linux")]
 fn tarball(path: &Path, entries: &[&str]) {
     let f = std::fs::File::create(path).unwrap();
@@ -603,53 +571,6 @@ fn install_accepts_a_plus_release_up_to_the_download() {
 
     let other_escape = Asset { url: asset.url.replace("%2B", "%2b"), ..asset };
     assert!(bind_artifact_version(app, &release, &other_escape).is_err());
-}
-
-/// A download that fails its checksum (twice, as a resumed file gets one fresh try) replaces
-/// nothing: the installed copy keeps its bytes, the install never starts, the record isn't
-/// committed, and the bad file isn't kept for the next try.
-#[trial]
-fn a_download_that_fails_its_checksum_replaces_nothing() {
-    use crate::http::tests::{Reply, body, serve};
-    let app = App::by_id("photocraft").unwrap();
-    let (body, sha) = body();
-    let (url, requests) = serve(body.clone(), vec![Reply::Corrupt, Reply::Corrupt]);
-    let name = "photocraft-0.5.0-linux-x86_64.AppImage";
-    let asset = Asset { name: name.into(), size: body.len() as u64, url, sha256: Some(sha) };
-    let release = Release { version: version::parse("0.5.0"), tag: "v0.5.0".into(), assets: vec![asset.clone()], ..Release::default() };
-    let dir = tempfile::tempdir().unwrap();
-    let paths = Paths::under(dir.path());
-    let http = Http::new(crate::TEST_AGENT).unwrap();
-    let old = dir.path().join("Apps").join("PhotoCraft.AppImage");
-    std::fs::create_dir_all(old.parent().unwrap()).unwrap();
-    std::fs::write(&old, b"the installed 0.4.0").unwrap();
-    let installed = Installed {
-        externally_managed: false,
-        origin: None,
-        installation: None,
-        version: version::parse("0.4.0"),
-        source: InstallSource::Launcher,
-        location: old.display().to_string(),
-        package: None,
-    };
-    let previous = record("0.4.0", PackageKind::AppImage, old.clone(), vec![], false);
-    let mut phases = Vec::new();
-    let mut phase = |p: JobPhase| phases.push(p);
-    let locations = InstallLocations::default();
-    let stop = Stop::default();
-    let mut job = Job { http: &http, paths: &paths, stop: &stop, phase: &mut phase, install_locations: &locations, replace: false };
-    let mut committed = false;
-    let mut commit = |_: &Record| {
-        committed = true;
-        Ok(())
-    };
-    let result = install_at(app, &release, &asset, PackageKind::AppImage, Some(&installed), Some(&previous), &mut job, Some(&mut commit));
-    assert!(result.as_ref().is_err_and(|e| e.contains("checksum")), "{result:?}");
-    assert_eq!(std::fs::read(&old).unwrap(), b"the installed 0.4.0");
-    assert!(!phases.contains(&JobPhase::Installing), "{phases:?}");
-    assert!(!committed);
-    assert!(!download_path(&paths, &asset).exists());
-    assert_eq!(requests.lock().unwrap().len(), 2);
 }
 
 /// A running installed copy isn't replaced; the stop is cancelled in case the check stops

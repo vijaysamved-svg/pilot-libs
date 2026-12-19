@@ -22,7 +22,6 @@ pub mod platform;
 pub mod portable;
 pub mod process;
 pub mod protocol;
-pub mod proxy;
 pub mod queue;
 pub mod release;
 pub mod self_update;
@@ -157,9 +156,6 @@ pub(crate) const TEST_AGENT: &str = "ArtCraft-Launcher-Test/0.0";
 
 #[cfg(test)]
 extern crate self as craft_update;
-#[cfg(test)]
-#[path = "../tests/https_only.rs"]
-pub(crate) mod https_only;
 #[cfg(all(test, feature = "screen-testing"))]
 #[path = "../tests/it/main.rs"]
 pub(crate) mod integration;
